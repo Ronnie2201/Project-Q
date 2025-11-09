@@ -1,0 +1,36 @@
+[MASTER]
+ignore=tests,docs
+max-line-length=88
+load-plugins=pylint_flask
+
+[MESSAGES CONTROL]
+disable=
+    C0114,  ; Missing module docstring
+    C0115,  ; Missing class docstring
+    C0116,  ; Missing function docstring
+    R0903,  ; Too few public methods
+
+[FORMAT]
+max-line-length=88
+indent-string='    '
+
+[TYPECHECK]
+ignore-mixin-members=yes
+
+[REPORTS]
+output-format=colorized
+
+[DESIGN]
+max-args=5
+max-locals=15
+max-returns=6
+max-branches=12
+max-statements=50
+
+[IMPORTS]
+known-standard-library=flask,fastapi,pytest,streamlit,pyqt5
+known-third-party=prometheus_client,opentelemetry,shap
+known-first-party=core_trading_engine,backend,api_connection,trainmodel,dashboard
+
+[VARIABLES]
+dummy-variables-rgx=^(_|dummy).*
