@@ -1,0 +1,16 @@
+mode: "paper"
+db:
+  url: "postgresql://user:pass@localhost:5432/trading"
+  pool_size: 10
+broker:
+  type: "sim"
+  endpoints: []
+feature_store:
+  type: "redis"
+  url: ""
+model_registry:
+  type: "sqlite"
+  path: "./models/registry.db"
+logging:
+  level: "INFO"
+version: "0.1.0"

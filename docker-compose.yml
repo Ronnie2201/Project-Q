@@ -1,0 +1,59 @@
+version: "3.8"
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+      - mlflow
+    networks:
+      - tradingnet
+  db:
+    image: postgres:14
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: trading
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - tradingnet
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+    networks:
+      - tradingnet
+  mlflow:
+    image: cr.fly.io/mlflow:latest
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    ports:
+      - "5000:5000"
+    networks:
+      - tradingnet
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./logging/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks:
+      - tradingnet
+  grafana:
+    image: grafana/grafana:9.5.0
+    ports:
+      - "3000:3000"
+    networks:
+      - tradingnet
+
+networks:
+  tradingnet:
+
+volumes:
+  pgdata:

@@ -1,0 +1,41 @@
+# Generic CI pipeline spec - adapt to your CI provider
+stages:
+  - lint
+  - test
+  - build
+  - dockerize
+  - deploy
+
+variables:
+  DOCKER_REGISTRY: registry.example.com
+  CI_COMMIT_SHA: $CI_COMMIT_SHA
+
+lint:
+  stage: lint
+  script:
+    - python -m pip install flake8 black
+    - black --check .
+    - flake8 src tests || true
+
+test:
+  stage: test
+  script:
+    - pip install -r requirements.txt
+    - pytest -k "unit or integration" --maxfail=1 --disable-warnings -q
+
+build:
+  stage: build
+  script:
+    - docker build -t "${DOCKER_REGISTRY}/trading-app:${CI_COMMIT_SHA}" .
+
+dockerize:
+  stage: dockerize
+  script:
+    - echo "Dockerize step (push image in deploy)"
+
+deploy:
+  stage: deploy
+  script:
+    - if [ "$CI_COMMIT_BRANCH" = "main" ]; then echo "Deploy to production"; fi
+  only:
+    - main
