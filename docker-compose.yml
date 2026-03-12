@@ -1,0 +1,83 @@
+version: "3.8"
+
+services:
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: ../Dockerfile
+    environment:
+      - FLASK_WEBHOOK_PORT=${FLASK_WEBHOOK_PORT}
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./dashboard:/app/dashboard
+    depends_on:
+      - backend
+      - api-connection
+
+  api-connection:
+    build:
+      context: ./api_connection
+      dockerfile: ../Dockerfile
+    environment:
+      - API_CONNECTION_HOST=${API_CONNECTION_HOST}
+      - API_CONNECTION_PORT=${API_CONNECTION_PORT}
+      - OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT}
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./api_connection:/app/api_connection
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../Dockerfile
+    environment:
+      - BACKEND_HOST=${BACKEND_HOST}
+      - BACKEND_PORT=${BACKEND_PORT}
+      - MODEL_REGISTRY_PATH=${MODEL_REGISTRY_PATH}
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./backend:/app/backend
+
+  trainmodel:
+    build:
+      context: ./trainmodel
+      dockerfile: ../Dockerfile
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./trainmodel:/app/trainmodel
+
+  core-trading-engine:
+    build:
+      context: ./core_trading_engine
+      dockerfile: ../Dockerfile
+    environment:
+      - DATABASE_URI=${DATABASE_URI}
+      - BROKER_API_KEY=${BROKER_API_KEY}
+      - MARKET_DATA_API_KEY=${MARKET_DATA_API_KEY}
+    volumes:
+      - ./core_trading_engine:/app/core_trading_engine
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./k8s/manifests/prometheus-config.yaml:/etc/prometheus/prometheus.yml
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./k8s/manifests/alertmanager-config.yaml:/etc/alertmanager/config.yml
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
