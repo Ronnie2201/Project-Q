@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "project-x.fullname" . }}-{{ .Chart.Name }}
+  labels:
+    app: {{ include "project-x.name" . }}
+    chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "project-x.name" . }}
+      release: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "project-x.name" . }}
+        release: {{ .Release.Name }}
+    spec:
+      containers:
+        - name: backend
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.backend.service.port }}
+          env:
+            - name: BACKEND_MODEL_PATH
+              value: "{{ .Values.backend.env.BACKEND_MODEL_PATH }}"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.backend.service.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.backend.service.port }}
+            initialDelaySeconds: 30
+            periodSeconds: 30
+
+        - name: api-connection
+          image: "{{ .Values.apiConnection.image.repository }}:{{ .Values.apiConnection.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.apiConnection.service.port }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.apiConnection.service.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.apiConnection.service.port }}
+            initialDelaySeconds: 30
+            periodSeconds: 30
+
+        - name: dashboard
+          image: "{{ .Values.dashboard.image.repository }}:{{ .Values.dashboard.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.dashboard.service.port }}
+
+        - name: trainmodel
+          image: "{{ .Values.trainmodel.image.repository }}:{{ .Values.trainmodel.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.trainmodel.service.port }}
+
+        - name: core-trading-engine
+          image: "{{ .Values.coreTradingEngine.image.repository }}:{{ .Values.coreTradingEngine.image.tag }}"

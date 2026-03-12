@@ -1,0 +1,80 @@
+replicaCount: 1
+
+image:
+  repository: project-x
+  pullPolicy: IfNotPresent
+  tag: latest
+
+backend:
+  image:
+    repository: project-x/backend
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8001
+  env:
+    BACKEND_MODEL_PATH: "/models/latest_model.pkl"
+
+apiConnection:
+  image:
+    repository: project-x/api-connection
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8002
+
+dashboard:
+  image:
+    repository: project-x/dashboard
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 5000
+
+trainmodel:
+  image:
+    repository: project-x/trainmodel
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 8501
+
+coreTradingEngine:
+  image:
+    repository: project-x/core-trading-engine
+    tag: latest
+
+prometheus:
+  enabled: true
+  service:
+    type: ClusterIP
+    port: 9090
+
+alertmanager:
+  enabled: true
+  service:
+    type: ClusterIP
+    port: 9093
+
+grafana:
+  enabled: true
+  service:
+    type: ClusterIP
+    port: 3000
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+ingress:
+  enabled: false
+  annotations: {}
+  hosts:
+    - host: project-x.local
+      paths:
+        - /
+  tls: []

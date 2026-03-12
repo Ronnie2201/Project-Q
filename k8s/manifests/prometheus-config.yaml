@@ -1,0 +1,32 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'backend'
+    static_configs:
+      - targets: ['backend:8001']
+
+  - job_name: 'api_connection'
+    static_configs:
+      - targets: ['api-connection:8002']
+
+  - job_name: 'dashboard'
+    static_configs:
+      - targets: ['dashboard:5000']
+
+  - job_name: 'trainmodel'
+    static_configs:
+      - targets: ['trainmodel:8501']
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - 'alertmanager:9093'
+
+rule_files:
+  - 'alert_rules.yml'
+
+remote_write:
+  - url: "http://otel-collector:4317"
