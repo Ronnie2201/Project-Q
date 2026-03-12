@@ -1,0 +1,40 @@
+[MASTER]
+ignore=tests
+load-plugins=pylint_flask, pylint_django
+max-line-length=100
+extension-pkg-whitelist=
+jobs=1
+
+[MESSAGES CONTROL]
+disable=
+    missing-docstring,
+    invalid-name,
+    too-few-public-methods,
+    too-many-instance-attributes,
+    too-many-arguments,
+    too-many-locals,
+    fixme
+
+[FORMAT]
+max-line-length=100
+indent-string='    '
+
+[DESIGN]
+max-args=10
+max-locals=20
+max-branches=15
+max-statements=50
+max-parents=7
+max-attributes=10
+min-public-methods=0
+max-public-methods=20
+
+[BASIC]
+good-names=i,j,k,e,x,_,pk,id
+bad-names=foo,bar,baz,toto,tutu,tata
+
+[IMPORTS]
+known-standard-library=abc,os,sys,json,time,logging
+known-third-party=flask,fastapi,pytest,streamlit,shap,pandas,numpy,sklearn,uvicorn
+known-first-party=dashboard,backend,api_connection,trainmodel,core_trading_engine,scripts
+import-order-style=google
