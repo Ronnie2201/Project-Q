@@ -1,0 +1,43 @@
+# Web Framework
+Flask==2.3.3
+Flask-CORS==4.0.0
+Flask-SocketIO==5.3.4
+
+# Database (Optional - uncomment if needed)
+SQLAlchemy==2.0.19
+Flask-SQLAlchemy==3.0.5
+alembic==1.12.0
+psycopg2-binary==2.9.7
+
+# Trading & Data
+pandas==2.0.3
+numpy==1.24.3
+ta-lib==0.4.26
+ccxt==4.0.81
+python-binance==1.0.19
+
+# APIs & WebSockets
+requests==2.31.0
+websockets==12.0
+python-socketio==5.9.0
+
+# Monitoring & Logging
+prometheus-client==0.17.1
+structlog==23.1.0
+
+# Environment & Config
+python-dotenv==1.0.0
+pyyaml==6.0
+
+# Utilities
+redis==4.6.0
+celery==5.3.1
+pydantic==2.3.0
+
+# Testing
+pytest==7.4.2
+pytest-mock==3.11.1
+
+# Development
+black==23.7.0
+flake8==6.0.0

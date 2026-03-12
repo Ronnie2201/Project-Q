@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+</head>
+<body class="dark-theme">
+    <div class="container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Trading Dashboard">
+                <h1>TradingBot</h1>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="active"><a href="#"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+                <li><a href="#positions"><i class="fas fa-boxes"></i> Positions</a></li>
+                <li><a href="#orders"><i class="fas fa-list-alt"></i> Orders</a></li>
+                <li><a href="#trades"><i class="fas fa-exchange-alt"></i> Trades</a></li>
+                <li><a href="#analytics"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+                <li><a href="#settings"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+            
+            <div class="account-info">
+                <div class="balance">
+                    <h3>Account Balance</h3>
+                    <p class="balance-amount" id="accountBalance">$0.00</p>
+                    <p class="pnl" id="dailyPnl">+$0.00 (0.00%)</p>
+                </div>
+                <div class="connection-status">
+                    <span class="status-dot connected"></span>
+                    <span id="connectionStatus">Connected</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="search-bar">
+                    <input type="text" id="symbolSearch" placeholder="Search symbol (e.g., BTC/USDT)">
+                    <button onclick="searchSymbol()"><i class="fas fa-search"></i></button>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="openTradeModal()">
+                        <i class="fas fa-plus"></i> New Trade
+                    </button>
+                    <div class="mode-toggle">
+                        <span>Paper Trading</span>
+                        <label class="switch">
+                            <input type="checkbox" id="tradingMode">
+                            <span class="slider"></span>
+                        </label>
+                        <span>Live Trading</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Widgets -->
+            <div class="dashboard-grid">
+                <!-- Performance Widget -->
+                <div class="widget performance-widget">
+                    <h2><i class="fas fa-trophy"></i> Performance</h2>
+                    <div class="performance-stats">
+                        <div class="stat">
+                            <span class="label">Total P&L</span>
+                            <span class="value positive" id="totalPnl">+$0.00</span>
+                        </div>
+                        <div class="stat">
+                            <span class="label">Win Rate</span>
+                            <span class="value" id="winRate">0%</span>
+                        </div>
+                        <div class="stat">
+                            <span class="label">Sharpe Ratio</span>
+                            <span class="value" id="sharpeRatio">0.00</span>
+                        </div>
+                        <div class="stat">
+                            <span class="label">Max Drawdown</span>
+                            <span class="value negative" id="maxDrawdown">0.00%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Data Widget -->
+                <div class="widget market-widget">
+                    <h2><i class="fas fa-chart-candlestick"></i> Market Overview</h2>
+                    <div class="market-data">
+                        <div class="market-row">
+                            <span class="symbol">BTC/USDT</span>
+                            <span class="price" id="btcPrice">$0.00</span>
+                            <span class="change positive" id="btcChange">+0.00%</span>
+                        </div>
+                        <div class="market-row">
+                            <span class="symbol">ETH/USDT</span>
+                            <span class="price" id="ethPrice">$0.00</span>
+                            <span class="change negative" id="ethChange">-0.00%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Widget -->
+                <div class="widget chart-widget">
+                    <div class="chart-header">
+                        <h2><i class="fas fa-chart-area"></i> Price Chart</h2>
+                        <div class="timeframe-selector">
+                            <button class="timeframe-btn active" data-timeframe="1h">1H</button>
+                            <button class="timeframe-btn" data-timeframe="4h">4H</button>
+                            <button class="timeframe-btn" data-timeframe="1d">1D</button>
+                            <button class="timeframe-btn" data-timeframe="1w">1W</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="priceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Positions Widget -->
+                <div class="widget positions-widget">
+                    <h2><i class="fas fa-boxes"></i> Open Positions</h2>
+                    <div class="positions-table">
+                        <table id="positionsTable">
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Size</th>
+                                    <th>Entry</th>
+                                    <th>Current</th>
+                                    <th>P&L</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Positions will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Orders Widget -->
+                <div class="widget orders-widget">
+                    <h2><i class="fas fa-list-alt"></i> Open Orders</h2>
+                    <div class="orders-table">
+                        <table id="ordersTable">
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Side</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Orders will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Indicators Widget -->
+                <div class="widget indicators-widget">
+                    <h2><i class="fas fa-chart-line"></i> Technical Indicators</h2>
+                    <div class="indicators-grid">
+                        <div class="indicator">
+                            <span class="label">RSI</span>
+                            <span class="value" id="rsiValue">0.00</span>
+                            <div class="indicator-bar">
+                                <div class="indicator-fill" id="rsiBar"></div>
+                            </div>
+                        </div>
+                        <div class="indicator">
+                            <span class="label">MACD</span>
+                            <span class="value" id="macdValue">0.00</span>
+                        </div>
+                        <div class="indicator">
+                            <span class="label">BB Width</span>
+                            <span class="value" id="bbWidth">0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Trade Modal -->
+    <div id="tradeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeTradeModal()">&times;</span>
+            <h2>Place New Trade</h2>
+            <form id="tradeForm">
+                <div class="form-group">
+                    <label for="tradeSymbol">Symbol</label>
+                    <input type="text" id="tradeSymbol" placeholder="BTC/USDT" required>
+                </div>
+                <div class="form-group">
+                    <label for="tradeSide">Side</label>
+                    <select id="tradeSide" required>
+                        <option value="buy">Buy</option>
+                        <option value="sell">Sell</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tradeType">Order Type</label>
+                    <select id="tradeType" required>
+                        <option value="market">Market</option>
+                        <option value="limit">Limit</option>
+                    </select>
+                </div>
+                <div class="form-group" id="priceGroup" style="display: none;">
+                    <label for="tradePrice">Price</label>
+                    <input type="number" id="tradePrice" step="0.0001" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="tradeQuantity">Quantity</label>
+                    <input type="number" id="tradeQuantity" step="0.001" placeholder="0.00" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeTradeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Place Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.5.4/dist/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="{{ url_for('static', filename='js/websocket.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

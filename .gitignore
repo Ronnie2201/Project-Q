@@ -1,0 +1,19 @@
+# Python / Trading
+__pycache__/
+*.py[cod]
+venv/
+.env
+*.csv
+*.log
+
+# Windows / IDEs
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini
+[Bb]in/
+[Oo]bj/
+
+# Compiled Binaries
+*.exe
+*.pdb

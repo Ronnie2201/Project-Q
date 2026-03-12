@@ -1,0 +1,116 @@
+
+"""
+Celery configuration for async task processing
+"""
+
+from celery import Celery
+from celery.schedules import crontab
+import os
+from datetime import timedelta
+
+from config import settings, get_celery_config
+
+# Get Celery configuration
+celery_config = get_celery_config()
+
+# Create Celery app
+app = Celery(
+    "trading_backend",
+    broker=celery_config["broker_url"],
+    backend=celery_config["result_backend"],
+    include=[
+        "tasks.trading",
+        "tasks.ml",
+        "tasks.data",
+        "tasks.notifications",
+    ]
+)
+
+# Update configuration
+app.conf.update(
+    task_serializer=celery_config["task_serializer"],
+    result_serializer=celery_config["result_serializer"],
+    accept_content=celery_config["accept_content"],
+    timezone=celery_config["timezone"],
+    enable_utc=celery_config["enable_utc"],
+    worker_max_tasks_per_child=1000,
+    worker_prefetch_multiplier=1,
+    task_acks_late=True,
+    worker_concurrency=4,
+    broker_connection_retry_on_startup=True,
+)
+
+# Beat schedule
+app.conf.beat_schedule = {
+    # Data collection tasks
+    "collect-market-data-every-5-minutes": {
+        "task": "tasks.data.collect_market_data",
+        "schedule": crontab(minute="*/5"),
+        "args": (),
+    },
+    "update-technical-indicators-every-hour": {
+        "task": "tasks.data.update_technical_indicators",
+        "schedule": crontab(minute=0, hour="*/1"),
+        "args": (),
+    },
+    
+    # ML tasks
+    "retrain-models-daily": {
+        "task": "tasks.ml.retrain_models",
+        "schedule": crontab(hour=2, minute=0),  # 2 AM daily
+        "args": (),
+    },
+    "generate-predictions-every-15-minutes": {
+        "task": "tasks.ml.generate_predictions",
+        "schedule": crontab(minute="*/15"),
+        "args": (),
+    },
+    
+    # Trading tasks
+    "check-orders-every-minute": {
+        "task": "tasks.trading.check_open_orders",
+        "schedule": crontab(minute="*/1"),
+        "args": (),
+    },
+    "update-positions-every-5-minutes": {
+        "task": "tasks.trading.update_positions",
+        "schedule": crontab(minute="*/5"),
+        "args": (),
+    },
+    "check-risk-limits-every-15-minutes": {
+        "task": "tasks.trading.check_risk_limits",
+        "schedule": crontab(minute="*/15"),
+        "args": (),
+    },
+    
+    # Notification tasks
+    "send-daily-report": {
+        "task": "tasks.notifications.send_daily_report",
+        "schedule": crontab(hour=8, minute=0),  # 8 AM daily
+        "args": (),
+    },
+    
+    # Maintenance tasks
+    "cleanup-old-data-daily": {
+        "task": "tasks.data.cleanup_old_data",
+        "schedule": crontab(hour=3, minute=0),  # 3 AM daily
+        "args": (30,),  # Keep 30 days of data
+    },
+    "backup-database-daily": {
+        "task": "tasks.data.backup_database",
+        "schedule": crontab(hour=4, minute=0),  # 4 AM daily
+        "args": (),
+    },
+}
+
+# Task routes
+app.conf.task_routes = {
+    "tasks.data.*": {"queue": "data"},
+    "tasks.ml.*": {"queue": "ml"},
+    "tasks.trading.*": {"queue": "trading"},
+    "tasks.notifications.*": {"queue": "notifications"},
+}
+
+if __name__ == "__main__":
+    app.start()
+

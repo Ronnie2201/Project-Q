@@ -1,0 +1,53 @@
+cat > README.md << 'EOF
+# Trading Backend
+
+A robust backend for automated trading system with machine learning predictions.
+
+## Features
+
+- **FastAPI** for high-performance API endpoints
+- **PostgreSQL** database with SQLAlchemy ORM
+- **Celery** for asynchronous task processing
+- **Redis** for caching and message brokering
+- **Machine Learning** model training and prediction
+- **Real-time data** collection from exchanges
+- **Automated trading** with risk management
+- **Comprehensive monitoring** and health checks
+- **Docker** containerization
+
+## Architecture
+backend/
+├── Dockerfile # Container configuration
+├── docker-entrypoint.sh # Container entrypoint
+├── requirements.txt # Python dependencies
+├── .env.example # Environment variables template
+├── main.py # FastAPI application
+├── config.py # Configuration management
+├── health.py # Health check endpoints
+├── middleware.py # HTTP middleware
+├── celery_app.py # Celery configuration
+├── models/ # Database models
+│ ├── init.py
+│ └── model_registry.py # ML model registry
+├── ml/ # Machine Learning
+│ ├── init.py
+│ └── model_manager.py # ML model management
+├── tasks/ # Celery tasks
+│ ├── init.py
+│ ├── trading.py # Trading tasks
+│ ├── ml.py # ML tasks
+│ ├── data.py # Data tasks
+│ └── notifications.py # Notification tasks
+├── alembic/ # Database migrations
+│ ├── env.py
+│ ├── script.py.mako
+│ └── versions/
+├── tests/ # Test suite
+│ ├── init.py
+│ ├── test_main.py
+│ ├── test_models.py
+│ └── test_ml/
+├── scripts/ # Utility scripts
+│ └── init-db.py # Database initialization
+└── logs/ # Application logs
+└── .gitkeep
